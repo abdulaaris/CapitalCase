@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convert Case - Online Text Case Converter</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-full flex flex-col transition-colors duration-200">
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <i class="fa-solid font-bold text-lg">aA</i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400 bg-clip-text text-transparent">
+                        ConvertCase
+                    </h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Smart Text Formatting & Case Conversion</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Theme">
+                    <i id="themeIcon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+                <button onclick="clearText()" class="px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 rounded-lg transition-colors border border-rose-200 dark:border-rose-800/40">
+                    <i class="fa-solid fa-trash-can mr-1.5"></i>Clear Text
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Stats Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex flex-col justify-center">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Characters</span>
+                <span id="statChars" class="text-xl font-bold text-slate-800 dark:text-slate-100">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex flex-col justify-center">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Words</span>
+                <span id="statWords" class="text-xl font-bold text-slate-800 dark:text-slate-100">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex flex-col justify-center">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sentences</span>
+                <span id="statSentences" class="text-xl font-bold text-slate-800 dark:text-slate-100">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex flex-col justify-center">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Lines</span>
+                <span id="statLines" class="text-xl font-bold text-slate-800 dark:text-slate-100">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex flex-col justify-center">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Paragraphs</span>
+                <span id="statParagraphs" class="text-xl font-bold text-slate-800 dark:text-slate-100">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-800 p-3 rounded-xl border border-slate-200/80 dark:border-slate-700/60 shadow-sm flex flex-col justify-center col-span-2 sm:col-span-2 lg:col-span-1">
+                <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Est. Read Time</span>
+                <span id="statReadTime" class="text-xl font-bold text-blue-600 dark:text-blue-400">0s</span>
+            </div>
+        </div>
+
+        <!-- Main Input Text Area -->
+        <div class="relative bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm transition-all focus-within:ring-2 focus-within:ring-blue-500/50">
+            <textarea id="textInput" 
+                class="w-full h-64 sm:h-72 p-4 sm:p-5 bg-transparent resize-y outline-none text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 font-mono text-sm sm:text-base leading-relaxed" 
+                placeholder="Type or paste your text here to convert..." 
+                oninput="updateStats()" 
+                autofocus></textarea>
+
+            <!-- Text Area Quick Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50/80 dark:bg-slate-800/80 border-t border-slate-100 dark:border-slate-700/60 rounded-b-2xl">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="pasteFromClipboard()" class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors shadow-sm">
+                        <i class="fa-regular fa-paste mr-1.5"></i>Paste
+                    </button>
+                    <button onclick="copyToClipboard()" class="px-3 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shadow-sm shadow-blue-500/20">
+                        <i class="fa-regular fa-copy mr-1.5"></i>Copy Text
+                    </button>
+                    <button onclick="downloadText()" class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors shadow-sm">
+                        <i class="fa-solid fa-download mr-1.5"></i>Download .txt
+                    </button>
+                    <button onclick="speakText()" id="speakBtn" class="px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors shadow-sm">
+                        <i class="fa-solid fa-volume-high mr-1.5"></i>Listen
+                    </button>
+                </div>
+                <div class="flex items-center space-x-2 text-xs text-slate-400">
+                    <button onclick="undoText()" class="p-1.5 hover:text-slate-600 dark:hover:text-slate-200" title="Undo"><i class="fa-solid fa-rotate-left"></i></button>
+                    <button onclick="redoText()" class="p-1.5 hover:text-slate-600 dark:hover:text-slate-200" title="Redo"><i class="fa-solid fa-rotate-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Case Converter Buttons Grid -->
+        <section class="space-y-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-1">Case Conversions</h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5">
+                
+                <button onclick="transformCase('sentence')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">Sentence case</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">First letter of sentence capital</span>
+                </button>
+
+                <button onclick="transformCase('lower')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">lower case</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">all letters in lowercase</span>
+                </button>
+
+                <button onclick="transformCase('upper')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">UPPER CASE</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">ALL LETTERS CAPITALIZED</span>
+                </button>
+
+                <button onclick="transformCase('capitalized')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">Capitalized Case</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Capitalize Every Single Word</span>
+                </button>
+
+                <button onclick="transformCase('title')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">Title Case</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Proper Book/Title Style</span>
+                </button>
+
+                <button onclick="transformCase('alternating')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">aLtErNaTiNg cAsE</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">aLtErNaTiNg cHaRaCtErS</span>
+                </button>
+
+                <button onclick="transformCase('inverse')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">InVeRsE CaSe</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Invert current capitalization</span>
+                </button>
+
+                <button onclick="transformCase('camel')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">camelCase</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">javascriptVariableName</span>
+                </button>
+
+                <button onclick="transformCase('pascal')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">PascalCase</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">ClassNameStyle</span>
+                </button>
+
+                <button onclick="transformCase('snake')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">snake_case</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">python_variable_style</span>
+                </button>
+
+                <button onclick="transformCase('kebab')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">kebab-case</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">url-friendly-slug</span>
+                </button>
+
+                <button onclick="transformCase('constant')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-slate-900 dark:text-white">CONSTANT_CASE</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">GLOBAL_CONSTANTS</span>
+                </button>
+
+                <button onclick="transformCase('clean')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-amber-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-amber-300 dark:hover:border-amber-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-amber-600 dark:text-amber-400">Clean Spaces</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Remove double spaces/tabs</span>
+                </button>
+
+                <button onclick="transformCase('reverse')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-indigo-300 dark:hover:border-indigo-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col">
+                    <span class="font-semibold text-indigo-600 dark:text-indigo-400">Reverse Text</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">txeT desreveR</span>
+                </button>
+
+                <button onclick="transformCase('removeLineBreaks')" class="px-4 py-3 bg-white dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500 rounded-xl font-medium text-sm text-slate-700 dark:text-slate-200 shadow-sm transition-all text-left flex flex-col col-span-2 sm:col-span-1">
+                    <span class="font-semibold text-emerald-600 dark:text-emerald-400">Remove Line Breaks</span>
+                    <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Merge into 1 paragraph</span>
+                </button>
+
+            </div>
+        </section>
+
+        <!-- Find and Replace Bar -->
+        <section class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">Find & Replace</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input type="text" id="findInput" placeholder="Find text..." class="px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 dark:text-slate-100">
+                <input type="text" id="replaceInput" placeholder="Replace with..." class="px-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-blue-500/50 dark:text-slate-100">
+                <button onclick="findAndReplace()" class="px-4 py-2 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-xl transition-colors shadow-sm">
+                    <i class="fa-solid fa-arrows-rotate mr-2"></i>Replace All
+                </button>
+            </div>
+        </section>
+
+        <!-- Information / Features Guide -->
+        <section class="bg-slate-100/70 dark:bg-slate-800/50 rounded-2xl p-5 border border-slate-200/60 dark:border-slate-700/50 space-y-3 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            <h4 class="font-semibold text-slate-800 dark:text-slate-200 text-sm">About Case Converter Tools</h4>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <strong class="text-slate-700 dark:text-slate-300">Sentence Case:</strong> Capitalizes the first letter of each sentence while leaving standard grammar intact.
+                </div>
+                <div>
+                    <strong class="text-slate-700 dark:text-slate-300">Title Case:</strong> Capitalizes major words in titles while ignoring minor conjunctions/prepositions.
+                </div>
+                <div>
+                    <strong class="text-slate-700 dark:text-slate-300">Developer Cases:</strong> Easily convert strings into <code>camelCase</code>, <code>PascalCase</code>, <code>snake_case</code>, or <code>kebab-case</code> for code formatting.
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl flex items-center space-x-3 pointer-events-none z-50">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMsg" class="text-xs font-semibold">Action completed!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-400 dark:text-slate-500">
+        <p>Convert Case Tool • Built with HTML & Tailwind CSS</p>
+    </footer>
+
+    <script>
+        // State management for undo / redo
+        let historyStack = [];
+        let historyIndex = -1;
+        const maxHistory = 30;
+
+        const textInput = document.getElementById('textInput');
+        const themeIcon = document.getElementById('themeIcon');
+
+        // Theme Handling
+        function initTheme() {
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                themeIcon.className = 'fa-solid fa-sun text-lg text-amber-400';
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.className = 'fa-solid fa-moon text-lg';
+            }
+        }
+
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                themeIcon.className = 'fa-solid fa-moon text-lg';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                themeIcon.className = 'fa-solid fa-sun text-lg text-amber-400';
+            }
+        }
+
+        // Save current text state for Undo/Redo
+        function saveState() {
+            const val = textInput.value;
+            if (historyStack[historyIndex] === val) return;
+            
+            historyStack = historyStack.slice(0, historyIndex + 1);
+            historyStack.push(val);
+            if (historyStack.length > maxHistory) {
+                historyStack.shift();
+            } else {
+                historyIndex++;
+            }
+        }
+
+        function undoText() {
+            if (historyIndex > 0) {
+                historyIndex--;
+                textInput.value = historyStack[historyIndex];
+                updateStats(false);
+                showToast("Undo applied", "fa-rotate-left");
+            }
+        }
+
+        function redoText() {
+            if (historyIndex < historyStack.length - 1) {
+                historyIndex++;
+                textInput.value = historyStack[historyIndex];
+                updateStats(false);
+                showToast("Redo applied", "fa-rotate-right");
+            }
+        }
+
+        // Stats calculation
+        function updateStats(triggerSave = true) {
+            const text = textInput.value;
+            
+            // Characters count
+            document.getElementById('statChars').innerText = text.length;
+
+            // Words count
+            const words = text.trim() ? text.trim().split(/\s+/).filter(Boolean) : [];
+            document.getElementById('statWords').innerText = words.length;
+
+            // Sentences count
+            const sentences = text.trim() ? text.split(/[.!?]+/).filter(s => s.trim().length > 0) : [];
+            document.getElementById('statSentences').innerText = sentences.length;
+
+            // Lines count
+            const lines = text ? text.split('\n') : [];
+            document.getElementById('statLines').innerText = text.length === 0 ? 0 : lines.length;
+
+            // Paragraphs count
+            const paragraphs = text.split(/\n\s*\n/).filter(p => p.trim().length > 0);
+            document.getElementById('statParagraphs').innerText = text.length === 0 ? 0 : paragraphs.length;
+
+            // Read time (Average 200 words per minute)
+            const readTimeSeconds = Math.ceil((words.length / 200) * 60);
+            document.getElementById('statReadTime').innerText = readTimeSeconds < 60 ? `${readTimeSeconds}s` : `${Math.ceil(readTimeSeconds/60)}m`;
+
+            if (triggerSave) {
+                saveState();
+            }
+        }
+
+        function transformCase(type) {
+            let str = textInput.value;
+            if (!str) {
+                showToast("Please enter some text first!", "fa-triangle-exclamation");
+                return;
+            }
+
+            let result = str;
+
+            switch (type) {
+                case 'sentence':
+                    result = str.toLowerCase().replace(/(^\s*|[.!?]\s+)([a-z])/g, function(m, p1, p2) {
+                        return p1 + p2.toUpperCase();
+                    });
+                    break;
+
+                case 'lower':
+                    result = str.toLowerCase();
+                    break;
+
+                case 'upper':
+                    result = str.toUpperCase();
+                    break;
+
+                case 'capitalized':
+                    result = str.toLowerCase().replace(/\b[a-z]/g, char => char.toUpperCase());
+                    break;
+
+                case 'title':
+                    const minorWords = /^(a|an|and|as|at|but|by|en|for|if|in|of|on|or|the|to|v\.?|via|vs\.?)$/i;
+                    result = str.toLowerCase().replace(/\b\w+\b/g, function(word, index) {
+                        if (index !== 0 && minorWords.test(word)) {
+                            return word.toLowerCase();
+                        }
+                        return word.charAt(0).toUpperCase() + word.substr(1);
+                    });
+                    break;
+
+                case 'alternating':
+                    result = str.split('').map((char, i) => i % 2 === 0 ? char.toLowerCase() : char.toUpperCase()).join('');
+                    break;
+
+                case 'inverse':
+                    result = str.split('').map(char => {
+                        if (char === char.toUpperCase()) return char.toLowerCase();
+                        return char.toUpperCase();
+                    }).join('');
+                    break;
+
+                case 'camel':
+                    result = str
+                        .replace(/[^a-zA-Z0-9]/g, ' ')
+                        .trim()
+                        .split(/\s+/)
+                        .map((word, index) => {
+                            if (index === 0) return word.toLowerCase();
+                            return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+                        })
+                        .join('');
+                    break;
+
+                case 'pascal':
+                    result = str
+                        .replace(/[^a-zA-Z0-9]/g, ' ')
+                        .trim()
+                        .split(/\s+/)
+                        .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                        .join('');
+                    break;
+
+                case 'snake':
+                    result = str
+                        .replace(/[^a-zA-Z0-9]/g, ' ')
+                        .trim()
+                        .split(/\s+/)
+                        .map(word => word.toLowerCase())
+                        .join('_');
+                    break;
+
+                case 'kebab':
+                    result = str
+                        .replace(/[^a-zA-Z0-9]/g, ' ')
+                        .trim()
+                        .split(/\s+/)
+                        .map(word => word.toLowerCase())
+                        .join('-');
+                    break;
+
+                case 'constant':
+                    result = str
+                        .replace(/[^a-zA-Z0-9]/g, ' ')
+                        .trim()
+                        .split(/\s+/)
+                        .map(word => word.toUpperCase())
+                        .join('_');
+                    break;
+
+                case 'clean':
+                    result = str.replace(/[ \t]+/g, ' ').replace(/^\s+|\s+$/gm, '');
+                    break;
+
+                case 'reverse':
+                    result = str.split('').reverse().join('');
+                    break;
+
+                case 'removeLineBreaks':
+                    result = str.replace(/(\r\n|\n|\r)/gm, " ").replace(/\s+/g, ' ').trim();
+                    break;
+            }
+
+            textInput.value = result;
+            updateStats();
+            showToast(`Converted to ${type} case!`);
+        }
+
+        function clearText() {
+            textInput.value = '';
+            updateStats();
+            showToast("Text cleared!", "fa-trash-can");
+        }
+
+        function copyToClipboard() {
+            if (!textInput.value) {
+                showToast("Nothing to copy!", "fa-circle-exclamation");
+                return;
+            }
+            textInput.select();
+            
+            // Execute copy standard fallback
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast("Copied to clipboard!");
+                } else {
+                    showToast("Copy failed!", "fa-circle-exclamation");
+                }
+            } catch (err) {
+                showToast("Unable to copy", "fa-circle-exclamation");
+            }
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                textInput.value += text;
+                updateStats();
+                showToast("Pasted from clipboard!");
+            } catch (err) {
+                showToast("Clipboard access denied!", "fa-circle-exclamation");
+            }
+        }
+
+        function downloadText() {
+            const text = textInput.value;
+            if (!text) {
+                showToast("No content to download!", "fa-circle-exclamation");
+                return;
+            }
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `converted-text-${Date.now()}.txt`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast("Downloaded text file!");
+        }
+
+        function findAndReplace() {
+            const findText = document.getElementById('findInput').value;
+            const replaceText = document.getElementById('replaceInput').value;
+
+            if (!findText) {
+                showToast("Enter text to find!", "fa-magnifying-glass");
+                return;
+            }
+
+            const currentText = textInput.value;
+            const regex = new RegExp(findText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+            const matches = (currentText.match(regex) || []).length;
+
+            if (matches === 0) {
+                showToast("No matches found!", "fa-circle-xmark");
+                return;
+            }
+
+            textInput.value = currentText.replace(regex, replaceText);
+            updateStats();
+            showToast(`Replaced ${matches} occurrence(s)!`);
+        }
+
+        // Text Speech Synthesis
+        let isSpeaking = false;
+        function speakText() {
+            if (!('speechSynthesis' in window)) {
+                showToast("Speech synthesis not supported in this browser", "fa-circle-exclamation");
+                return;
+            }
+
+            const speakBtn = document.getElementById('speakBtn');
+
+            if (isSpeaking) {
+                window.speechSynthesis.cancel();
+                isSpeaking = false;
+                speakBtn.innerHTML = '<i class="fa-solid fa-volume-high mr-1.5"></i>Listen';
+                return;
+            }
+
+            const text = textInput.value;
+            if (!text.trim()) {
+                showToast("No text to speak!", "fa-circle-exclamation");
+                return;
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.onend = () => {
+                isSpeaking = false;
+                speakBtn.innerHTML = '<i class="fa-solid fa-volume-high mr-1.5"></i>Listen';
+            };
+            utterance.onerror = () => {
+                isSpeaking = false;
+                speakBtn.innerHTML = '<i class="fa-solid fa-volume-high mr-1.5"></i>Listen';
+            };
+
+            window.speechSynthesis.speak(utterance);
+            isSpeaking = true;
+            speakBtn.innerHTML = '<i class="fa-solid fa-pause mr-1.5"></i>Stop';
+        }
+
+        // Toast Notification System
+        let toastTimeout;
+        function showToast(message, icon = "fa-circle-check") {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.innerText = message;
+            toastIcon.className = `fa-solid ${icon} text-emerald-400 dark:text-emerald-500`;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Init setup on page load
+        window.onload = function() {
+            initTheme();
+            saveState();
+        }
+    </script>
+</body>
+</html>
